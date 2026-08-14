@@ -567,6 +567,36 @@ function resizeDataURL(dataURL, maxDim = 900, quality = 0.65) {
   });
 }
 
+// ---------- Modal (Neuer Fang / Neuer Ausflug) ----------
+
+function openEntryModal(tab) {
+  document.getElementById('entry-modal').style.display = 'flex';
+  if (tab) switchModalTab(tab);
+}
+
+function closeEntryModal() {
+  document.getElementById('entry-modal').style.display = 'none';
+}
+
+function switchModalTab(tab) {
+  document.querySelectorAll('.modal-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tab);
+  });
+  document.getElementById('modal-tab-fang').style.display = tab === 'fang' ? '' : 'none';
+  document.getElementById('modal-tab-ausflug').style.display = tab === 'ausflug' ? '' : 'none';
+}
+
+function initEntryModal() {
+  document.getElementById('add-entry-fab').addEventListener('click', () => openEntryModal('fang'));
+  document.getElementById('modal-close-btn').addEventListener('click', closeEntryModal);
+  document.getElementById('entry-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'entry-modal') closeEntryModal();
+  });
+  document.querySelectorAll('.modal-tab').forEach(btn => {
+    btn.addEventListener('click', () => switchModalTab(btn.dataset.tab));
+  });
+}
+
 // ---------- Formular absenden (Fänge) ----------
 
 function setFormMode(mode) {
@@ -600,7 +630,7 @@ function startEditCatch(c) {
   catchPhotoManager.load(c.photos, c.coverIndex, 'existing-' + c.id);
 
   setFormMode('edit');
-  document.getElementById('neuer-fang').scrollIntoView({ behavior: 'smooth' });
+  openEntryModal('fang');
 }
 
 function resetFormToAddMode() {
@@ -653,6 +683,7 @@ async function handleFormSubmit(e) {
   status.style.color = '#218074';
   status.textContent = wasEditing ? `"${species}" wurde aktualisiert! ✅` : `"${species}" wurde gespeichert! 🎉`;
   setTimeout(() => { status.textContent = ''; }, 4000);
+  setTimeout(closeEntryModal, 1200);
 }
 
 // ---------- Angelausflüge (Blog-Einträge) ----------
@@ -754,7 +785,7 @@ function startEditTrip(t) {
   tripPhotoManager.load(t.photos, t.coverIndex, 'existing-' + t.id);
 
   setTripFormMode('edit');
-  document.getElementById('neuer-ausflug').scrollIntoView({ behavior: 'smooth' });
+  openEntryModal('ausflug');
 }
 
 function resetTripFormToAddMode() {
@@ -801,6 +832,7 @@ async function handleTripFormSubmit(e) {
   status.style.color = '#218074';
   status.textContent = wasEditing ? `"${title}" wurde aktualisiert! ✅` : `"${title}" wurde gespeichert! 🎉`;
   setTimeout(() => { status.textContent = ''; }, 4000);
+  setTimeout(closeEntryModal, 1200);
 }
 
 // ---------- Export / Import ----------
@@ -962,11 +994,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('catch-form').addEventListener('submit', handleFormSubmit);
   document.getElementById('f-photo').addEventListener('change', catchPhotoManager.handleInputChange);
-  document.getElementById('form-cancel-btn').addEventListener('click', resetFormToAddMode);
+  document.getElementById('form-cancel-btn').addEventListener('click', () => { resetFormToAddMode(); closeEntryModal(); });
 
   document.getElementById('trip-form').addEventListener('submit', handleTripFormSubmit);
   document.getElementById('t-photo').addEventListener('change', tripPhotoManager.handleInputChange);
-  document.getElementById('trip-form-cancel-btn').addEventListener('click', resetTripFormToAddMode);
+  document.getElementById('trip-form-cancel-btn').addEventListener('click', () => { resetTripFormToAddMode(); closeEntryModal(); });
 
   document.getElementById('export-btn').addEventListener('click', exportData);
   document.getElementById('import-input').addEventListener('change', (e) => {
@@ -974,6 +1006,7 @@ document.addEventListener('DOMContentLoaded', () => {
     e.target.value = '';
   });
 
+  initEntryModal();
   initAuth();
 
   // App-Icon / Offline-Grundgerüst (funktioniert nur über http/https, nicht bei file://)
