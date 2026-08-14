@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meine Angeltouren</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0b3d5c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Angeltouren">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <h1>🎣 <span id="site-title">Meine Angeltouren</span></h1>
+    <p class="subtitle">Fänge, Fischarten und Angelplätze im Überblick</p>
+  </div>
+  <nav class="site-nav">
+    <a href="#faenge">Fänge</a>
+    <a href="#ausfluege">Ausflüge</a>
+    <a href="#rekorde">Rekorde</a>
+    <a href="#arten">Fischarten</a>
+    <a href="#karte">Angelplätze</a>
+    <a href="#neuer-fang">Neuer Fang</a>
+    <a href="#neuer-ausflug">Neuer Ausflug</a>
+    <a href="#daten">Daten sichern</a>
+  </nav>
+</header>
+
+<main>
+
+  <section id="faenge" class="section">
+    <h2>🐟 Meine Fänge</h2>
+    <p class="section-hint" id="catch-count-info"></p>
+    <div class="catch-grid" id="catch-grid"></div>
+  </section>
+
+  <section id="ausfluege" class="section alt">
+    <h2>🎒 Angelausflüge</h2>
+    <p class="section-hint" id="trip-count-info"></p>
+    <div class="trip-grid" id="trip-grid"></div>
+  </section>
+
+  <section id="rekorde" class="section">
+    <h2>🏆 Rekorde</h2>
+    <p class="section-hint">Die besten Fänge im Überblick.</p>
+    <div class="records-grid" id="records-grid"></div>
+  </section>
+
+  <section id="arten" class="section alt">
+    <h2>📖 Fischarten</h2>
+    <p class="section-hint">Schon gefangene Arten und die Wunschliste für die nächsten Ziele.</p>
+    <div class="species-grid" id="species-grid"></div>
+  </section>
+
+  <section id="karte" class="section">
+    <h2>🗺️ Meine Angelplätze</h2>
+    <p class="section-hint">Alle Orte, an denen schon geangelt wurde.</p>
+    <div id="map"></div>
+  </section>
+
+  <section id="neuer-fang" class="section alt">
+    <h2 id="form-heading">➕ Neuen Fang eintragen</h2>
+    <form id="catch-form">
+      <div class="form-grid">
+        <label>
+          Fischart *
+          <input type="text" id="f-species" list="species-list" required placeholder="z.B. Hecht">
+          <datalist id="species-list"></datalist>
+        </label>
+
+        <label>
+          Datum *
+          <input type="date" id="f-date" required>
+        </label>
+
+        <label>
+          Gewicht (kg)
+          <input type="number" id="f-weight" min="0" step="0.01" placeholder="z.B. 2.5">
+        </label>
+
+        <label>
+          Länge (cm)
+          <input type="number" id="f-length" min="0" step="0.5" placeholder="z.B. 45">
+        </label>
+
+        <label class="full">
+          Ortsname
+          <input type="text" id="f-locname" placeholder="z.B. Baggersee Musterhausen">
+        </label>
+
+        <label class="full">
+          Notiz
+          <textarea id="f-note" rows="2" placeholder="Köder, Wetter, besondere Erinnerung..."></textarea>
+        </label>
+
+        <label class="full">
+          Fotos (mehrere möglich)
+          <input type="file" id="f-photo" accept="image/*" multiple>
+        </label>
+
+        <div class="full">
+          <p class="section-hint" id="photo-manager-hint" style="margin:0;">Noch keine Fotos ausgewählt.</p>
+          <div class="photo-manager" id="photo-manager"></div>
+        </div>
+
+        <div class="full">
+          <p class="map-hint">📍 Fangort auf der Karte markieren (klicken):</p>
+          <div id="form-map"></div>
+          <p class="map-selected" id="map-selected-text">Noch kein Ort ausgewählt.</p>
+          <input type="hidden" id="f-lat">
+          <input type="hidden" id="f-lng">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary" id="form-submit-btn">Fang speichern</button>
+      <button type="button" class="btn-secondary" id="form-cancel-btn" style="display:none;">Abbrechen</button>
+      <p class="form-status" id="form-status"></p>
+    </form>
+  </section>
+
+  <section id="neuer-ausflug" class="section">
+    <h2 id="trip-form-heading">➕ Neuen Ausflug eintragen</h2>
+    <form id="trip-form">
+      <div class="form-grid">
+        <label class="full">
+          Titel *
+          <input type="text" id="t-title" required placeholder="z.B. Wochenende am Baggersee">
+        </label>
+
+        <label>
+          Datum *
+          <input type="date" id="t-date" required>
+        </label>
+
+        <label>
+          Enddatum (bei mehreren Tagen)
+          <input type="date" id="t-enddate">
+        </label>
+
+        <label class="full">
+          Ort / Region
+          <input type="text" id="t-location" placeholder="z.B. Bodensee">
+        </label>
+
+        <label class="full">
+          Blogeintrag / Bericht
+          <textarea id="t-text" rows="5" placeholder="Wie war der Ausflug? Was ist passiert, was gab's zu erleben..."></textarea>
+        </label>
+
+        <label class="full">
+          Fotos (mehrere möglich)
+          <input type="file" id="t-photo" accept="image/*" multiple>
+        </label>
+
+        <div class="full">
+          <p class="section-hint" id="trip-photo-manager-hint" style="margin:0;">Noch keine Fotos ausgewählt.</p>
+          <div class="photo-manager" id="trip-photo-manager"></div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary" id="trip-form-submit-btn">Ausflug speichern</button>
+      <button type="button" class="btn-secondary" id="trip-form-cancel-btn" style="display:none;">Abbrechen</button>
+      <p class="form-status" id="trip-form-status"></p>
+    </form>
+  </section>
+
+  <section id="daten" class="section alt">
+    <h2>💾 Daten sichern</h2>
+    <p class="section-hint">
+      Alle Fänge werden automatisch im Browser gespeichert. Damit nichts verloren geht
+      (z.B. beim Browser-Wechsel oder Löschen des Verlaufs), regelmäßig eine Sicherung herunterladen.
+    </p>
+    <div class="data-actions">
+      <button id="export-btn" class="btn-secondary">⬇️ Sicherung herunterladen</button>
+      <label class="btn-secondary file-label">
+        ⬆️ Sicherung wiederherstellen
+        <input type="file" id="import-input" accept=".json">
+      </label>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>Gebaut für alle, die gerne angeln. 🎣</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
