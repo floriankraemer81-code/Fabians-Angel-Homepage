@@ -76,6 +76,16 @@
   <section id="karte" class="section">
     <h2>🗺️ Meine Angelplätze</h2>
     <p class="section-hint">Alle Orte, an denen schon geangelt wurde.</p>
+    <div class="map-filter-bar">
+      <label>
+        Fischart
+        <select id="map-filter-species"><option value="">Alle Arten</option></select>
+      </label>
+      <label>
+        Jahr
+        <select id="map-filter-year"><option value="">Alle Jahre</option></select>
+      </label>
+    </div>
     <div id="map"></div>
   </section>
 
@@ -138,13 +148,19 @@
           </label>
 
           <label class="full">
+            Köder
+            <input type="text" id="f-bait" list="bait-list" placeholder="z.B. Gummifisch">
+            <datalist id="bait-list"></datalist>
+          </label>
+
+          <label class="full">
             Ortsname
             <input type="text" id="f-locname" placeholder="z.B. Baggersee Musterhausen">
           </label>
 
           <label class="full">
             Notiz
-            <textarea id="f-note" rows="2" placeholder="Köder, Wetter, besondere Erinnerung..."></textarea>
+            <textarea id="f-note" rows="2" placeholder="Wetter, besondere Erinnerung..."></textarea>
           </label>
 
           <label class="full">

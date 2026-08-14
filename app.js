@@ -31,6 +31,21 @@ const SPECIES_SUGGESTIONS = [
   'Makrele', 'Wolfsbarsch', 'Scholle'
 ];
 
+const BAIT_SUGGESTIONS = [
+  'Wurm', 'Made', 'Mais', 'Teig', 'Boilie', 'Pellets', 'Gummifisch',
+  'Spinner', 'Wobbler', 'Blinker', 'Twister', 'Fliege', 'Köderfisch', 'Pose'
+];
+
+// Feste Farbpalette für Karten-Icons je Fischart (deterministisch per Namens-Hash)
+const MARKER_COLORS = ['#0b3d5c', '#2a9d8f', '#e76f51', '#e9c46a', '#264653', '#6a4c93', '#b5838d', '#1982c4', '#8ac926', '#ff595e'];
+
+function colorForSpecies(species) {
+  const key = species.trim().toLowerCase();
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+  return MARKER_COLORS[hash % MARKER_COLORS.length];
+}
+
 function seedData() {
   return [
     {
@@ -39,6 +54,7 @@ function seedData() {
       date: new Date(Date.now() - 12 * 86400000).toISOString().slice(0, 10),
       weight: 3.2,
       length: 68,
+      bait: 'Gummifisch',
       location: { lat: 49.1244, lng: 8.5980, name: 'Beispielsee (zum Löschen)' },
       note: 'Das ist ein Beispiel-Eintrag. Kann jederzeit über den Papierkorb gelöscht werden.',
       photos: [],
@@ -51,6 +67,7 @@ function seedData() {
       date: new Date(Date.now() - 5 * 86400000).toISOString().slice(0, 10),
       weight: 5.0,
       length: 55,
+      bait: 'Boilie',
       location: { lat: 49.0500, lng: 8.5300, name: 'Beispielteich (zum Löschen)' },
       note: 'Auch ein Beispiel-Eintrag zum Ausprobieren.',
       photos: [],
@@ -212,6 +229,7 @@ function renderCatchCard(c) {
       ${c.isExample ? '<span class="example-badge">Beispiel</span>' : ''}
       <h3>${escapeHtml(c.species)}</h3>
       <div class="catch-meta">${formatDateDE(c.date)}${details.length ? ' · ' + details.join(' · ') : ''}</div>
+      ${c.bait ? `<div class="catch-meta">🪱 ${escapeHtml(c.bait)}</div>` : ''}
       ${c.location && c.location.name ? `<div class="catch-meta">📍 ${escapeHtml(c.location.name)}</div>` : ''}
       ${c.note ? `<div class="catch-note">${escapeHtml(c.note)}</div>` : ''}
     </div>
@@ -248,13 +266,17 @@ function renderSpeciesOverview() {
   state.catches.forEach(c => {
     const key = c.species.trim().toLowerCase();
     if (!bySpecies.has(key)) {
-      bySpecies.set(key, { name: c.species.trim(), count: 0, photo: null });
+      bySpecies.set(key, { name: c.species.trim(), count: 0, photo: null, baitCounts: new Map() });
     }
     const entry = bySpecies.get(key);
     entry.count++;
     if (!entry.photo) {
       const cover = coverPhotoOf(c);
       if (cover) entry.photo = cover;
+    }
+    if (c.bait && c.bait.trim()) {
+      const baitKey = c.bait.trim();
+      entry.baitCounts.set(baitKey, (entry.baitCounts.get(baitKey) || 0) + 1);
     }
   });
 
@@ -266,11 +288,13 @@ function renderSpeciesOverview() {
       const thumb = entry.photo
         ? `<img class="thumb" src="${entry.photo}" alt="${escapeHtml(entry.name)}">`
         : `<div class="thumb-placeholder">🐟</div>`;
+      const bestBait = [...entry.baitCounts.entries()].sort((a, b) => b[1] - a[1])[0];
       div.innerHTML = `
         ${thumb}
         <div class="content">
           <h4>${escapeHtml(entry.name)}</h4>
           <div class="count">${entry.count}× gefangen</div>
+          ${bestBait ? `<div class="best-bait">🪱 ${escapeHtml(bestBait[0])} (${bestBait[1]}×)</div>` : ''}
         </div>
       `;
       grid.appendChild(div);
@@ -414,6 +438,35 @@ function renderRecords() {
   });
 }
 
+function populateMapFilters() {
+  const speciesSelect = document.getElementById('map-filter-species');
+  const yearSelect = document.getElementById('map-filter-year');
+  const prevSpecies = speciesSelect.value;
+  const prevYear = yearSelect.value;
+
+  const species = [...new Set(state.catches.map(c => c.species.trim()))].sort((a, b) => a.localeCompare(b, 'de'));
+  const years = [...new Set(state.catches.map(c => c.date.slice(0, 4)))].sort((a, b) => b.localeCompare(a));
+
+  speciesSelect.innerHTML = '<option value="">Alle Arten</option>' +
+    species.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+  yearSelect.innerHTML = '<option value="">Alle Jahre</option>' +
+    years.map(y => `<option value="${y}">${y}</option>`).join('');
+
+  if (species.includes(prevSpecies)) speciesSelect.value = prevSpecies;
+  if (years.includes(prevYear)) yearSelect.value = prevYear;
+}
+
+function speciesMarkerIcon(species) {
+  const color = colorForSpecies(species);
+  return L.divIcon({
+    className: '',
+    html: `<div class="species-marker" style="background:${color}"><span>🐟</span></div>`,
+    iconSize: [30, 30],
+    iconAnchor: [15, 28],
+    popupAnchor: [0, -28]
+  });
+}
+
 function renderMap() {
   if (!map) {
     map = L.map('map').setView(DEFAULT_CENTER, 9);
@@ -423,12 +476,22 @@ function renderMap() {
     }).addTo(map);
   }
 
+  populateMapFilters();
+
   mapMarkers.forEach(m => map.removeLayer(m));
   mapMarkers.length = 0;
 
+  const speciesFilter = document.getElementById('map-filter-species').value;
+  const yearFilter = document.getElementById('map-filter-year').value;
+  const filtered = state.catches.filter(c => {
+    if (speciesFilter && c.species.trim() !== speciesFilter) return false;
+    if (yearFilter && c.date.slice(0, 4) !== yearFilter) return false;
+    return true;
+  });
+
   // Fänge nach Ort gruppieren (gerundet), damit mehrere Fänge am selben Platz einen Marker teilen
   const byLocation = new Map();
-  state.catches.forEach(c => {
+  filtered.forEach(c => {
     if (!c.location) return;
     const key = `${c.location.lat.toFixed(4)},${c.location.lng.toFixed(4)}`;
     if (!byLocation.has(key)) byLocation.set(key, []);
@@ -437,12 +500,12 @@ function renderMap() {
 
   byLocation.forEach((list, key) => {
     const [lat, lng] = key.split(',').map(Number);
-    const name = list[0].location.name || 'Angelplatz';
-    const popupList = list
-      .sort((a, b) => b.date.localeCompare(a.date))
+    const sorted = list.sort((a, b) => b.date.localeCompare(a.date));
+    const name = sorted[0].location.name || 'Angelplatz';
+    const popupList = sorted
       .map(c => `${escapeHtml(c.species)} (${formatDateDE(c.date)})`)
       .join('<br>');
-    const marker = L.marker([lat, lng]).addTo(map);
+    const marker = L.marker([lat, lng], { icon: speciesMarkerIcon(sorted[0].species) }).addTo(map);
     marker.bindPopup(`<strong>${escapeHtml(name)}</strong><br>${popupList}`);
     mapMarkers.push(marker);
   });
@@ -466,6 +529,8 @@ function renderAll() {
 function populateSpeciesDatalist() {
   const list = document.getElementById('species-list');
   list.innerHTML = SPECIES_SUGGESTIONS.map(s => `<option value="${escapeHtml(s)}">`).join('');
+  const baitList = document.getElementById('bait-list');
+  baitList.innerHTML = BAIT_SUGGESTIONS.map(s => `<option value="${escapeHtml(s)}">`).join('');
 }
 
 const DEFAULT_CENTER = [49.1244, 8.5980]; // Bruchsal-Region als Startpunkt
@@ -621,6 +686,7 @@ function startEditCatch(c) {
   document.getElementById('f-date').value = c.date;
   document.getElementById('f-weight').value = c.weight ?? '';
   document.getElementById('f-length').value = c.length ?? '';
+  document.getElementById('f-bait').value = c.bait || '';
   document.getElementById('f-locname').value = c.location?.name || '';
   document.getElementById('f-note').value = c.note || '';
 
@@ -649,6 +715,7 @@ async function handleFormSubmit(e) {
   const date = document.getElementById('f-date').value;
   const weight = parseFloat(document.getElementById('f-weight').value) || null;
   const length = parseFloat(document.getElementById('f-length').value) || null;
+  const bait = document.getElementById('f-bait').value.trim();
   const locName = document.getElementById('f-locname').value.trim();
   const note = document.getElementById('f-note').value.trim();
   const lat = parseFloat(document.getElementById('f-lat').value);
@@ -670,7 +737,7 @@ async function handleFormSubmit(e) {
 
   try {
     await setDoc(doc(db, 'catches', id), {
-      species, date, weight, length, location, note, photos, coverIndex, isExample: false
+      species, date, weight, length, bait, location, note, photos, coverIndex, isExample: false
     });
   } catch (err) {
     console.error(err);
@@ -1005,6 +1072,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target.files[0]) importData(e.target.files[0]);
     e.target.value = '';
   });
+
+  document.getElementById('map-filter-species').addEventListener('change', renderMap);
+  document.getElementById('map-filter-year').addEventListener('change', renderMap);
 
   initEntryModal();
   initAuth();

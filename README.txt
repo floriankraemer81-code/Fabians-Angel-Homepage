@@ -17,15 +17,23 @@ Sicherungsdatei hin- und herschicken.
 
 NEUEN FANG EINTRAGEN
 ---------------------
-Ganz unten auf der Seite gibt es das Formular "Neuen Fang eintragen":
+Unten rechts auf der Seite gibt es einen runden ➕-Button. Klick öffnet ein
+Fenster mit zwei Reitern ("🐟 Fang" / "🎒 Ausflug"). Im Fang-Formular:
 - Fischart und Datum eingeben (Pflicht)
-- Optional: Gewicht, Länge, Ortsname, Notiz, mehrere Fotos
+- Optional: Gewicht, Länge, Köder, Ortsname, Notiz, mehrere Fotos
 - Auf der kleinen Karte im Formular auf den Fangort klicken (der Marker kann
   danach auch per Ziehen verschoben werden)
 - "Fang speichern" klicken
 
 Der neue Fang erscheint sofort in der Fänge-Übersicht, bei den Fischarten
-und als Punkt auf der großen Karte.
+und als Punkt auf der großen Karte, das Fenster schließt sich automatisch.
+
+KÖDER-TRACKER
+---------------
+Beim Eintragen eines Fangs kann im Feld "Köder" festgehalten werden, womit
+gefangen wurde (Freitext mit Vorschlägen wie Wurm, Boilie, Gummifisch, ...).
+Bei den Fischarten wird darunter automatisch angezeigt, welcher Köder bei
+der jeweiligen Art am häufigsten zum Erfolg geführt hat.
 
 MEHRERE FOTOS & VORSCHAUBILD
 --------------------------------
@@ -72,6 +80,14 @@ Im Abschnitt "Rekorde" werden automatisch aus allen Fängen berechnet:
 größter Fang (Gewicht), längster Fang, bester Tag (meiste Fänge),
 Fang des aktuellen Monats und die längste Pause zwischen zwei Fängen.
 Muss nirgends gepflegt werden - aktualisiert sich von selbst.
+
+KARTE: FARBEN & FILTER
+-------------------------
+Jede Fischart bekommt auf der großen Karte automatisch eine eigene Farbe
+(z.B. Hecht immer blau, Karpfen immer orange, usw.) - so lässt sich auf
+einen Blick erkennen, wo welche Art gefangen wurde. Über die Auswahlfelder
+"Fischart" und "Jahr" oberhalb der Karte kann gefiltert werden, welche
+Fänge als Punkte angezeigt werden.
 
 WUNSCHLISTE (ZIELARTEN)
 --------------------------
