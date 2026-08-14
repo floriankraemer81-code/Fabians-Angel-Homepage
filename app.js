@@ -294,7 +294,7 @@ function renderSpeciesOverview() {
       </div>
     `;
     div.querySelector('.remove-wishlist-btn').addEventListener('click', async () => {
-      await updateDoc(doc(db, 'meta', 'wishlist'), { species: arrayRemove(name) });
+      await setDoc(doc(db, 'meta', 'wishlist'), { species: arrayRemove(name) }, { merge: true });
     });
     grid.appendChild(div);
   });
@@ -318,7 +318,7 @@ function renderSpeciesOverview() {
     if (!value) return;
     const exists = state.wishlist.some(w => w.trim().toLowerCase() === value.toLowerCase());
     if (!exists) {
-      await updateDoc(doc(db, 'meta', 'wishlist'), { species: arrayUnion(value) });
+      await setDoc(doc(db, 'meta', 'wishlist'), { species: arrayUnion(value) }, { merge: true });
     }
   });
 }
@@ -858,7 +858,7 @@ function importData(file) {
       }
 
       if (Array.isArray(parsed.wishlist) && parsed.wishlist.length) {
-        await updateDoc(doc(db, 'meta', 'wishlist'), { species: arrayUnion(...parsed.wishlist) });
+        await setDoc(doc(db, 'meta', 'wishlist'), { species: arrayUnion(...parsed.wishlist) }, { merge: true });
       }
 
       alert('Import abgeschlossen!');
