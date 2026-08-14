@@ -1,0 +1,122 @@
+FISCHARTEN-FOTOS - QUELLEN UND LIZENZEN
+=========================================
+Alle Fotos stammen von Wikimedia Commons (commons.wikimedia.org) und sind
+unter einer freien Lizenz (Public Domain, CC0 oder Creative Commons)
+veroeffentlicht. Stand: 2026-08-14.
+
+Bei Verwendung auf der Webseite bitte die Lizenzbedingungen beachten
+(insbesondere Namensnennung bei CC-BY / CC-BY-SA).
+
+------------------------------------------------------------------------
+
+1. hecht.jpg (Hecht / Northern Pike / Esox lucius)
+   Quelle: https://commons.wikimedia.org/wiki/File:Esox_lucius_-_Brochet_-_Northern_pike.jpg
+   Lizenz: CC-BY-SA 2.0 (Creative Commons Attribution-Share Alike 2.0 Generic)
+
+2. zander.jpg (Zander / Pikeperch / Sander lucioperca)
+   Quelle: https://commons.wikimedia.org/wiki/File:Sander_lucioperca_1.jpg
+   Lizenz: Public Domain (vom Urheber "Elnuko" freigegeben)
+
+3. barsch.jpg (Barsch / European perch / Perca fluviatilis)
+   Quelle: https://commons.wikimedia.org/wiki/File:European_Perch.jpg
+   Lizenz: CC-BY 2.0 (Creative Commons Attribution 2.0 Generic)
+
+4. karpfen.jpg (Karpfen / Common carp / Cyprinus carpio)
+   Quelle: https://commons.wikimedia.org/wiki/File:Cyprinus_carpio.jpeg
+   Lizenz: CC-BY-SA 3.0 (mehrfach lizenziert, u.a. auch GFDL 1.2+)
+
+5. schleie.jpg (Schleie / Tench / Tinca tinca)
+   Quelle: https://commons.wikimedia.org/wiki/File:FemaleTench1.JPG
+   Lizenz: CC-BY-SA 3.0 (Creative Commons Attribution-Share Alike 3.0 Unported)
+
+6. aal.jpg (Aal / European eel / Anguilla anguilla)
+   Quelle: https://commons.wikimedia.org/wiki/File:Anguilla_anguilla_France_1.jpg
+   Lizenz: CC-BY 4.0 (Creative Commons Attribution 4.0 International)
+
+7. wels.jpg (Wels / Wels catfish / Silurus glanis)
+   Quelle: https://commons.wikimedia.org/wiki/File:European_Catfish_(Silurus_glanis)_(13532570755).jpg
+   Lizenz: CC-BY-SA 2.0 (Creative Commons Attribution-Share Alike 2.0 Generic)
+
+8. rotauge.jpg (Rotauge / Roach / Rutilus rutilus)
+   Quelle: https://commons.wikimedia.org/wiki/File:Rutilus_rutilus_by_Algirdas_cropped.jpg
+   Lizenz: CC-BY-SA 3.0 (mehrfach lizenziert, u.a. auch GFDL 1.2+)
+
+9. rotfeder.jpg (Rotfeder / Rudd / Scardinius erythrophthalmus)
+   Quelle: https://commons.wikimedia.org/wiki/File:Scardinius_erythrophthalmus_1.jpg
+   Lizenz: CC-BY-SA 4.0 (Creative Commons Attribution-Share Alike 4.0 International)
+
+10. brasse.jpg (Brasse / Common bream / Abramis brama)
+    Quelle: https://commons.wikimedia.org/wiki/File:Abramis_brama_-_2010-09-24_HBP.jpg
+    Lizenz: CC-BY-SA 3.0 DE (mehrfach lizenziert, u.a. auch GFDL 1.2)
+
+11. doebel.jpg (Doebel / Chub / Squalius cephalus)
+    Quelle: https://commons.wikimedia.org/wiki/File:Squalius_cephalus_I.jpg
+    Lizenz: CC-BY-SA 4.0 (Creative Commons Attribution-Share Alike 4.0 International)
+
+12. aland.jpg (Aland / Ide / Leuciscus idus)
+    Quelle: https://commons.wikimedia.org/wiki/File:LeuciscusIdusWindeIde56cm_21-4-2009_16-46-58.JPG
+    Lizenz: CC-BY-SA 3.0 (Creative Commons Attribution-Share Alike 3.0 Unported)
+
+13. rapfen.jpg (Rapfen / Asp / Aspius aspius)
+    Quelle: https://commons.wikimedia.org/wiki/File:Aspius_aspius_Prague_Vltava_1.jpg
+    Lizenz: Public Domain (vom Urheber freigegeben)
+
+14. aesche.jpg (Aesche / Grayling / Thymallus thymallus)
+    Quelle: https://commons.wikimedia.org/wiki/File:Grayling_fish.jpg
+    Lizenz: Public Domain (US Fish and Wildlife Service, Fotograf: Gaither Jim)
+
+15. bachforelle.jpg (Bachforelle / Brown trout / Salmo trutta fario)
+    Quelle: https://commons.wikimedia.org/wiki/File:Bachforelle.jpg
+    Lizenz: Public Domain (freigegeben vom Urheber Christian Maier / "Saibling")
+
+16. regenbogenforelle.jpg (Regenbogenforelle / Rainbow trout / Oncorhynchus mykiss)
+    Quelle: https://commons.wikimedia.org/wiki/File:Colorful_male_rainbow_trout.jpg
+    Lizenz: CC-BY-SA 3.0 (Creative Commons Attribution-Share Alike 3.0 Unported)
+
+17. meerforelle.jpg (Meerforelle / Sea trout / Salmo trutta trutta)
+    Quelle: https://commons.wikimedia.org/wiki/File:Wst_meerforelle_stoer_001.jpg
+    Lizenz: Public Domain (vom Urheber freigegeben)
+
+18. dorsch.jpg (Dorsch / Atlantic cod / Gadus morhua)
+    Quelle: https://commons.wikimedia.org/wiki/File:Gadus_morhua_(Baltic_Sea).jpg
+    Lizenz: CC-BY-SA 4.0 (Creative Commons Attribution-ShareAlike 4.0 International)
+
+19. hering.jpg (Hering / Atlantic herring / Clupea harengus)
+    Quelle: https://commons.wikimedia.org/wiki/File:Clupea_harengus_alive.jpg
+    Lizenz: CC-BY 4.0 (Creative Commons Attribution 4.0 International)
+
+20. makrele.jpg (Makrele / Atlantic mackerel / Scomber scombrus)
+    Quelle: https://commons.wikimedia.org/wiki/File:Makrill_(Scomber_scombrus)_%C3%96resund-2017.jpg
+    Lizenz: CC-BY 3.0 (Creative Commons Attribution 3.0 Unported)
+
+21. wolfsbarsch.jpg (Wolfsbarsch / European seabass / Dicentrarchus labrax)
+    Quelle: https://commons.wikimedia.org/wiki/File:Dicentrarchus_labrax_001.jpg
+    Lizenz: CC-BY 3.0 (Creative Commons Attribution 3.0 Unported)
+
+22. scholle.jpg (Scholle / European plaice / Pleuronectes platessa)
+    Quelle: https://commons.wikimedia.org/wiki/File:European_Plaice.jpg
+    Lizenz: CC0 1.0 (Public Domain Dedication)
+
+------------------------------------------------------------------------
+UEBERSPRUNGENE ARTEN
+------------------------------------------------------------------------
+Keine. Fuer alle 22 Arten aus der Liste wurde ein passendes, klar frei
+lizenziertes Foto auf Wikimedia Commons gefunden und heruntergeladen.
+
+------------------------------------------------------------------------
+HINWEIS ZUR DATENINTEGRITAET
+------------------------------------------------------------------------
+Waehrend der Bearbeitung wurde festgestellt, dass zwischenzeitlich
+heruntergeladene Bilddateien in diesem Ordner (images/fish/) durch
+andere, nicht von Wikimedia stammende 500x500-Bilder unbekannter Herkunft
+ersetzt wurden - vermutlich durch einen OneDrive-Synchronisierungsprozess
+(OneDrive.Sync.Service.exe lief aktiv auf diesem Rechner, und der Desktop-
+Ordner scheint synchronisiert zu sein). Alle 22 Dateien wurden danach
+erneut heruntergeladen und unmittelbar per Dimensionspruefung (Aufloesung/
+Dateigroesse) gegen die oben verifizierten Originalwerte bestätigt, bevor
+diese SOURCES.txt geschrieben wurde. Falls einzelne Fotos im Ordner
+seltsam wirken (z.B. Nahaufnahme statt Ganzkoerper-Foto, oder alle exakt
+500x500 Pixel), koennte dies erneut passiert sein - bitte in diesem Fall
+Dateigroessen/Aufloesungen mit dieser Liste abgleichen bzw. die Dateien
+neu herunterladen. Empfehlung: Diesen Ordner ggf. von der OneDrive-
+Synchronisierung ausschliessen, um das Problem dauerhaft zu vermeiden.

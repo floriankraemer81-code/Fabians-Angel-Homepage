@@ -36,6 +36,25 @@ const BAIT_SUGGESTIONS = [
   'Spinner', 'Wobbler', 'Blinker', 'Twister', 'Fliege', 'Köderfisch', 'Pose'
 ];
 
+// Echte Fotos für die Wunschliste (Wikimedia Commons, freie Lizenz, siehe images/fish/SOURCES.txt)
+const FISH_PHOTOS = new Set([
+  'hecht', 'zander', 'barsch', 'karpfen', 'schleie', 'aal', 'wels',
+  'rotauge', 'rotfeder', 'brasse', 'doebel', 'aland', 'rapfen', 'aesche',
+  'bachforelle', 'regenbogenforelle', 'meerforelle', 'dorsch', 'hering',
+  'makrele', 'wolfsbarsch', 'scholle'
+]);
+
+function normalizeSpeciesKey(name) {
+  return name.trim().toLowerCase()
+    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .replace(/\s+/g, '');
+}
+
+function fishPhotoFor(name) {
+  const key = normalizeSpeciesKey(name);
+  return FISH_PHOTOS.has(key) ? `images/fish/${key}.jpg` : null;
+}
+
 // Feste Farbpalette für Karten-Icons je Fischart (deterministisch per Namens-Hash)
 const MARKER_COLORS = ['#0b3d5c', '#2a9d8f', '#e76f51', '#e9c46a', '#264653', '#6a4c93', '#b5838d', '#1982c4', '#8ac926', '#ff595e'];
 
@@ -309,9 +328,13 @@ function renderSpeciesOverview() {
   wishlistEntries.forEach(name => {
     const div = document.createElement('div');
     div.className = 'species-card wishlist-card';
+    const photo = fishPhotoFor(name);
+    const thumb = photo
+      ? `<img class="thumb" src="${photo}" alt="${escapeHtml(name)}">`
+      : `<div class="thumb-placeholder">🎯</div>`;
     div.innerHTML = `
       <button class="remove-wishlist-btn" title="Von der Wunschliste entfernen">✕</button>
-      <div class="thumb-placeholder">🎯</div>
+      ${thumb}
       <div class="content">
         <h4>${escapeHtml(name)}</h4>
         <div class="count">Noch nicht gefangen</div>

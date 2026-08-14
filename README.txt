@@ -92,9 +92,13 @@ Fänge als Punkte angezeigt werden.
 WUNSCHLISTE (ZIELARTEN)
 --------------------------
 Im Abschnitt "Fischarten" werden neben den schon gefangenen Arten auch
-noch nicht gefangene Zielarten grau/gestrichelt angezeigt (🎯). Sobald
-eine dieser Arten über das Formular eingetragen wird, wandert sie
-automatisch von der Wunschliste zu den echten Fängen.
+noch nicht gefangene Zielarten grau/gestrichelt angezeigt. Für die 22
+Standard-Arten (SPECIES_SUGGESTIONS) wird dabei ein echtes Foto der Art
+gezeigt (leicht entsättigt, damit "noch nicht gefangen" erkennbar bleibt,
+Quellen/Lizenzen siehe images/fish/SOURCES.txt); bei frei hinzugefügten
+Arten ohne hinterlegtes Foto erscheint stattdessen 🎯. Sobald eine dieser
+Arten über das Formular eingetragen wird, wandert sie automatisch von der
+Wunschliste zu den echten Fängen.
 - Eigene Zielarten hinzufügen: unten im Abschnitt "Fischarten" im Feld
   "Neue Zielart" eintragen und auf "＋ Zielart hinzufügen" klicken.
 - Eine Zielart entfernen: auf das ✕ oben rechts auf der grauen Karte klicken.

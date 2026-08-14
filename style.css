@@ -424,6 +424,11 @@ main {
   opacity: 0.6;
 }
 
+.wishlist-card .thumb {
+  filter: grayscale(0.55);
+  opacity: 0.88;
+}
+
 .wishlist-card h4 {
   color: var(--ink-light);
 }
@@ -833,6 +838,15 @@ input:focus, textarea:focus {
   padding: 1.6rem;
   color: var(--ink-light);
   font-size: 0.85rem;
+}
+
+.photo-credit {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.photo-credit a {
+  color: inherit;
 }
 
 @media (max-width: 640px) {
