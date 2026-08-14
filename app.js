@@ -1,5 +1,28 @@
-const STORAGE_KEY = 'angel-homepage-data-v1';
-const DEFAULT_CENTER = [49.1244, 8.5980]; // Bruchsal-Region als Startpunkt
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut,
+  setPersistence, browserLocalPersistence
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot,
+  getDoc, getDocs, updateDoc, arrayUnion, arrayRemove
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCAVngjarEu2ffYJOrzDuzd_GuGM3CWzBo",
+  authDomain: "fabians-angel-homepage.firebaseapp.com",
+  projectId: "fabians-angel-homepage",
+  storageBucket: "fabians-angel-homepage.firebasestorage.app",
+  messagingSenderId: "503468923853",
+  appId: "1:503468923853:web:9cb1a6bc35f4f6f9c70284"
+};
+
+const LOGIN_EMAIL = "familie@fabians-angeln.de";
+const MAX_PHOTO_CHARS_TOTAL = 700000; // Sicherheitsbudget pro Eintrag (Firestore-Dokumentlimit 1 MB)
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
 
 const SPECIES_SUGGESTIONS = [
   'Hecht', 'Zander', 'Barsch', 'Karpfen', 'Schleie', 'Aal', 'Wels',
@@ -7,37 +30,6 @@ const SPECIES_SUGGESTIONS = [
   'Bachforelle', 'Regenbogenforelle', 'Meerforelle', 'Dorsch', 'Hering',
   'Makrele', 'Wolfsbarsch', 'Scholle'
 ];
-
-function migrateCatches(list) {
-  return (list || []).map(c => {
-    if (!Array.isArray(c.photos)) {
-      c.photos = c.photo ? [c.photo] : [];
-      delete c.photo;
-    }
-    if (typeof c.coverIndex !== 'number' || c.coverIndex < 0 || c.coverIndex >= c.photos.length) {
-      c.coverIndex = 0;
-    }
-    return c;
-  });
-}
-
-function loadData() {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed.wishlist)) parsed.wishlist = [...SPECIES_SUGGESTIONS];
-      if (!Array.isArray(parsed.trips)) parsed.trips = seedTrips();
-      parsed.catches = migrateCatches(parsed.catches);
-      return parsed;
-    } catch (e) { console.error('Konnte gespeicherte Daten nicht lesen', e); }
-  }
-  return { catches: seedData(), wishlist: [...SPECIES_SUGGESTIONS], trips: seedTrips() };
-}
-
-function saveData() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
 
 function seedData() {
   return [
@@ -84,7 +76,7 @@ function seedTrips() {
   ];
 }
 
-let state = loadData();
+const state = { catches: [], trips: [], wishlist: [...SPECIES_SUGGESTIONS] };
 let map, formMap, formMarker;
 const mapMarkers = [];
 
@@ -92,7 +84,8 @@ let editingId = null;
 let editingTripId = null;
 
 // ---------- Foto-Manager (mehrere Fotos, Vorschaubild auswählen) ----------
-// Wiederverwendbar für Fänge und Angelausflüge.
+// Wiederverwendbar für Fänge und Angelausflüge. Fotos werden als komprimierte
+// Base64-Strings direkt im Datenbank-Dokument gespeichert (kein Datei-Speicher nötig).
 
 function createPhotoManager(containerId, hintId) {
   let photos = []; // { id, dataURL }
@@ -132,6 +125,11 @@ function createPhotoManager(containerId, hintId) {
     for (const file of files) {
       try {
         const dataURL = await resizeImage(file);
+        const currentTotal = photos.reduce((sum, p) => sum + p.dataURL.length, 0);
+        if (currentTotal + dataURL.length > MAX_PHOTO_CHARS_TOTAL) {
+          alert('Zu viele bzw. zu große Fotos für einen Eintrag. Bitte erst ein Foto entfernen oder weniger auswählen.');
+          continue;
+        }
         const id = 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
         photos.push({ id, dataURL });
         if (!coverId) coverId = id;
@@ -181,6 +179,12 @@ function coverPhotoOf(c) {
   return c.photos[c.coverIndex] || c.photos[0];
 }
 
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str ?? '';
+  return div.innerHTML;
+}
+
 function renderCatchCard(c) {
   const div = document.createElement('div');
   div.className = 'catch-card';
@@ -213,11 +217,9 @@ function renderCatchCard(c) {
     </div>
   `;
 
-  div.querySelector('.delete-btn').addEventListener('click', () => {
+  div.querySelector('.delete-btn').addEventListener('click', async () => {
     if (confirm(`"${c.species}" vom ${formatDateDE(c.date)} wirklich löschen?`)) {
-      state.catches = state.catches.filter(x => x.id !== c.id);
-      saveData();
-      renderAll();
+      await deleteDoc(doc(db, 'catches', c.id));
     }
   });
 
@@ -291,10 +293,8 @@ function renderSpeciesOverview() {
         <div class="count">Noch nicht gefangen</div>
       </div>
     `;
-    div.querySelector('.remove-wishlist-btn').addEventListener('click', () => {
-      state.wishlist = state.wishlist.filter(w => w.trim().toLowerCase() !== name.trim().toLowerCase());
-      saveData();
-      renderSpeciesOverview();
+    div.querySelector('.remove-wishlist-btn').addEventListener('click', async () => {
+      await updateDoc(doc(db, 'meta', 'wishlist'), { species: arrayRemove(name) });
     });
     grid.appendChild(div);
   });
@@ -312,16 +312,14 @@ function renderSpeciesOverview() {
   `;
   grid.appendChild(addForm);
 
-  addForm.querySelector('#wishlist-add-btn').addEventListener('click', () => {
+  addForm.querySelector('#wishlist-add-btn').addEventListener('click', async () => {
     const input = document.getElementById('wishlist-input');
     const value = input.value.trim();
     if (!value) return;
     const exists = state.wishlist.some(w => w.trim().toLowerCase() === value.toLowerCase());
     if (!exists) {
-      state.wishlist.push(value);
-      saveData();
+      await updateDoc(doc(db, 'meta', 'wishlist'), { species: arrayUnion(value) });
     }
-    renderSpeciesOverview();
   });
 }
 
@@ -470,11 +468,7 @@ function populateSpeciesDatalist() {
   list.innerHTML = SPECIES_SUGGESTIONS.map(s => `<option value="${escapeHtml(s)}">`).join('');
 }
 
-function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str ?? '';
-  return div.innerHTML;
-}
+const DEFAULT_CENTER = [49.1244, 8.5980]; // Bruchsal-Region als Startpunkt
 
 // ---------- Formular-Karte (Ort auswählen) ----------
 
@@ -518,7 +512,7 @@ function clearFormLocation() {
 
 // ---------- Foto verkleinern ----------
 
-function resizeImage(file, maxDim = 1280, quality = 0.75) {
+function resizeImage(file, maxDim = 900, quality = 0.65) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -548,7 +542,32 @@ function resizeImage(file, maxDim = 1280, quality = 0.75) {
   });
 }
 
-// ---------- Formular absenden ----------
+function resizeDataURL(dataURL, maxDim = 900, quality = 0.65) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        if (width > height) {
+          height = Math.round(height * (maxDim / width));
+          width = maxDim;
+        } else {
+          width = Math.round(width * (maxDim / height));
+          height = maxDim;
+        }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      resolve(canvas.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = reject;
+    img.src = dataURL;
+  });
+}
+
+// ---------- Formular absenden (Fänge) ----------
 
 function setFormMode(mode) {
   const heading = document.getElementById('form-heading');
@@ -612,30 +631,24 @@ async function handleFormSubmit(e) {
   }
 
   const { photos, coverIndex } = catchPhotoManager.getResult();
-
   const location = (!isNaN(lat) && !isNaN(lng)) ? { lat, lng, name: locName } : null;
+  const id = editingId || ('c-' + Date.now());
+  const wasEditing = !!editingId;
 
-  if (editingId) {
-    const idx = state.catches.findIndex(x => x.id === editingId);
-    if (idx !== -1) {
-      state.catches[idx] = {
-        ...state.catches[idx],
-        species, date, weight, length, location, note, photos, coverIndex,
-        isExample: false
-      };
-    }
-  } else {
-    state.catches.push({
-      id: 'c-' + Date.now(),
-      species, date, weight, length, location, note, photos, coverIndex,
-      isExample: false
+  status.style.color = '#218074';
+  status.textContent = 'Speichere...';
+
+  try {
+    await setDoc(doc(db, 'catches', id), {
+      species, date, weight, length, location, note, photos, coverIndex, isExample: false
     });
+  } catch (err) {
+    console.error(err);
+    status.style.color = '#c0392b';
+    status.textContent = 'Fehler beim Speichern: ' + err.message;
+    return;
   }
 
-  saveData();
-  renderAll();
-
-  const wasEditing = !!editingId;
   resetFormToAddMode();
   status.style.color = '#218074';
   status.textContent = wasEditing ? `"${species}" wurde aktualisiert! ✅` : `"${species}" wurde gespeichert! 🎉`;
@@ -691,11 +704,9 @@ function renderTripCard(t) {
     });
   });
 
-  div.querySelector('.delete-btn').addEventListener('click', () => {
+  div.querySelector('.delete-btn').addEventListener('click', async () => {
     if (confirm(`Ausflug "${t.title}" wirklich löschen?`)) {
-      state.trips = state.trips.filter(x => x.id !== t.id);
-      saveData();
-      renderTrips();
+      await deleteDoc(doc(db, 'trips', t.id));
     }
   });
 
@@ -769,28 +780,23 @@ async function handleTripFormSubmit(e) {
   }
 
   const { photos, coverIndex } = tripPhotoManager.getResult();
+  const id = editingTripId || ('trip-' + Date.now());
+  const wasEditing = !!editingTripId;
 
-  if (editingTripId) {
-    const idx = state.trips.findIndex(x => x.id === editingTripId);
-    if (idx !== -1) {
-      state.trips[idx] = {
-        ...state.trips[idx],
-        title, date, endDate, location: locationName, text, photos, coverIndex,
-        isExample: false
-      };
-    }
-  } else {
-    state.trips.push({
-      id: 'trip-' + Date.now(),
-      title, date, endDate, location: locationName, text, photos, coverIndex,
-      isExample: false
+  status.style.color = '#218074';
+  status.textContent = 'Speichere...';
+
+  try {
+    await setDoc(doc(db, 'trips', id), {
+      title, date, endDate, location: locationName, text, photos, coverIndex, isExample: false
     });
+  } catch (err) {
+    console.error(err);
+    status.style.color = '#c0392b';
+    status.textContent = 'Fehler beim Speichern: ' + err.message;
+    return;
   }
 
-  saveData();
-  renderTrips();
-
-  const wasEditing = !!editingTripId;
   resetTripFormToAddMode();
   status.style.color = '#218074';
   status.textContent = wasEditing ? `"${title}" wurde aktualisiert! ✅` : `"${title}" wurde gespeichert! 🎉`;
@@ -812,38 +818,135 @@ function exportData() {
 
 function importData(file) {
   const reader = new FileReader();
-  reader.onload = (e) => {
+  reader.onload = async (e) => {
     try {
       const parsed = JSON.parse(e.target.result);
       if (!parsed.catches || !Array.isArray(parsed.catches)) {
         throw new Error('Ungültiges Format');
       }
-      parsed.catches = migrateCatches(parsed.catches);
       if (!Array.isArray(parsed.trips)) parsed.trips = [];
-      const replace = confirm(
-        'Sicherung gefunden. OK = aktuelle Daten ersetzen, Abbrechen = mit vorhandenen Daten zusammenführen.'
+
+      const proceed = confirm(
+        `Sicherung gefunden mit ${parsed.catches.length} Fängen und ${parsed.trips.length} Ausflügen. ` +
+        `Jetzt in die gemeinsame Cloud-Datenbank importieren? (Bestehende Einträge mit gleicher ID werden überschrieben)`
       );
-      if (replace) {
-        state = parsed;
-      } else {
-        const existingIds = new Set(state.catches.map(c => c.id));
-        parsed.catches.forEach(c => {
-          if (!existingIds.has(c.id)) state.catches.push(c);
-        });
-        const existingTripIds = new Set(state.trips.map(t => t.id));
-        parsed.trips.forEach(t => {
-          if (!existingTripIds.has(t.id)) state.trips.push(t);
+      if (!proceed) return;
+
+      for (const c of parsed.catches) {
+        const oldPhotos = c.photos || (c.photo ? [c.photo] : []);
+        const photos = [];
+        for (const p of oldPhotos) photos.push(await resizeDataURL(p));
+        const id = c.id || ('c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7));
+        await setDoc(doc(db, 'catches', id), {
+          species: c.species, date: c.date, weight: c.weight ?? null, length: c.length ?? null,
+          location: c.location || null, note: c.note || '', photos,
+          coverIndex: Math.min(c.coverIndex || 0, Math.max(photos.length - 1, 0)),
+          isExample: false
         });
       }
-      saveData();
-      renderAll();
-      alert('Daten erfolgreich wiederhergestellt.');
+
+      for (const t of parsed.trips) {
+        const photos = [];
+        for (const p of (t.photos || [])) photos.push(await resizeDataURL(p));
+        const id = t.id || ('trip-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7));
+        await setDoc(doc(db, 'trips', id), {
+          title: t.title, date: t.date, endDate: t.endDate || '', location: t.location || '',
+          text: t.text || '', photos,
+          coverIndex: Math.min(t.coverIndex || 0, Math.max(photos.length - 1, 0)),
+          isExample: false
+        });
+      }
+
+      if (Array.isArray(parsed.wishlist) && parsed.wishlist.length) {
+        await updateDoc(doc(db, 'meta', 'wishlist'), { species: arrayUnion(...parsed.wishlist) });
+      }
+
+      alert('Import abgeschlossen!');
     } catch (err) {
-      alert('Die Datei konnte nicht gelesen werden. Ist es eine gültige Sicherungsdatei?');
+      alert('Die Datei konnte nicht importiert werden: ' + err.message);
       console.error(err);
     }
   };
   reader.readAsText(file);
+}
+
+// ---------- Cloud-Datenbank: Live-Synchronisierung ----------
+
+async function ensureSeedData() {
+  const catchesSnap = await getDocs(collection(db, 'catches'));
+  if (catchesSnap.empty) {
+    for (const c of seedData()) {
+      const { id, ...data } = c;
+      await setDoc(doc(db, 'catches', id), data);
+    }
+  }
+  const tripsSnap = await getDocs(collection(db, 'trips'));
+  if (tripsSnap.empty) {
+    for (const t of seedTrips()) {
+      const { id, ...data } = t;
+      await setDoc(doc(db, 'trips', id), data);
+    }
+  }
+  const wishlistSnap = await getDoc(doc(db, 'meta', 'wishlist'));
+  if (!wishlistSnap.exists()) {
+    await setDoc(doc(db, 'meta', 'wishlist'), { species: SPECIES_SUGGESTIONS });
+  }
+}
+
+function startRealtimeSync() {
+  onSnapshot(collection(db, 'catches'), snap => {
+    state.catches = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderCatches();
+    renderRecords();
+    renderSpeciesOverview();
+    renderMap();
+  });
+  onSnapshot(collection(db, 'trips'), snap => {
+    state.trips = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderTrips();
+  });
+  onSnapshot(doc(db, 'meta', 'wishlist'), snap => {
+    state.wishlist = snap.exists() ? (snap.data().species || []) : [...SPECIES_SUGGESTIONS];
+    renderSpeciesOverview();
+  });
+}
+
+// ---------- Login / Auth ----------
+
+async function initAuth() {
+  await setPersistence(auth, browserLocalPersistence);
+
+  document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pw = document.getElementById('login-password').value;
+    const errorEl = document.getElementById('login-error');
+    errorEl.textContent = '';
+    try {
+      await signInWithEmailAndPassword(auth, LOGIN_EMAIL, pw);
+    } catch (err) {
+      console.error(err);
+      errorEl.textContent = 'Falscher Zugangscode.';
+    }
+  });
+
+  document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
+
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      document.getElementById('login-gate').style.display = 'none';
+      document.getElementById('app-content').style.display = '';
+      document.getElementById('login-password').value = '';
+      try {
+        await ensureSeedData();
+      } catch (err) {
+        console.error('Konnte Beispieldaten nicht anlegen:', err);
+      }
+      startRealtimeSync();
+    } else {
+      document.getElementById('login-gate').style.display = '';
+      document.getElementById('app-content').style.display = 'none';
+    }
+  });
 }
 
 // ---------- Init ----------
@@ -852,7 +955,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('f-date').value = new Date().toISOString().slice(0, 10);
 
   populateSpeciesDatalist();
-  renderAll();
   initFormMap();
 
   catchPhotoManager.render();
@@ -871,6 +973,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target.files[0]) importData(e.target.files[0]);
     e.target.value = '';
   });
+
+  initAuth();
 
   // App-Icon / Offline-Grundgerüst (funktioniert nur über http/https, nicht bei file://)
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {

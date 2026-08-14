@@ -18,6 +18,20 @@
 </head>
 <body>
 
+<div id="login-gate" class="login-gate">
+  <div class="login-box">
+    <h1>🔒 Fabians Angel-Homepage</h1>
+    <p>Diese Seite ist geschützt. Bitte Zugangscode eingeben:</p>
+    <form id="login-form">
+      <input type="password" id="login-password" placeholder="Zugangscode" required autofocus>
+      <button type="submit" class="btn-primary">Anmelden</button>
+    </form>
+    <p class="login-error" id="login-error"></p>
+  </div>
+</div>
+
+<div id="app-content" style="display:none;">
+
 <header class="site-header">
   <div class="header-inner">
     <h1>🎣 <span id="site-title">Meine Angeltouren</span></h1>
@@ -176,8 +190,9 @@
   <section id="daten" class="section alt">
     <h2>💾 Daten sichern</h2>
     <p class="section-hint">
-      Alle Fänge werden automatisch im Browser gespeichert. Damit nichts verloren geht
-      (z.B. beim Browser-Wechsel oder Löschen des Verlaufs), regelmäßig eine Sicherung herunterladen.
+      Alle Fänge und Ausflüge werden zentral in der Cloud gespeichert – jeder mit Zugangscode sieht
+      denselben aktuellen Stand. Zusätzlich lässt sich hier jederzeit eine lokale Sicherungsdatei
+      herunterladen oder eine alte Sicherung wieder einspielen.
     </p>
     <div class="data-actions">
       <button id="export-btn" class="btn-secondary">⬇️ Sicherung herunterladen</button>
@@ -192,9 +207,12 @@
 
 <footer class="site-footer">
   <p>Gebaut für alle, die gerne angeln. 🎣</p>
+  <button type="button" id="logout-btn" class="logout-link">Abmelden</button>
 </footer>
 
+</div>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

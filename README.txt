@@ -3,8 +3,17 @@ ANGEL-HOMEPAGE - Kurzanleitung
 
 STARTEN
 -------
-Einfach die Datei "index.html" doppelklicken - sie öffnet sich im Browser.
+Die Seite live öffnen: https://floriankraemer81-code.github.io/Fabians-Angel-Homepage/
+Zuerst kommt eine Anmeldemaske - der gemeinsame Zugangscode ist bei euch bekannt
+(bei Familie/Freunden weitergeben, die mitschauen sollen). Einmal angemeldet,
+merkt sich der Browser das für zukünftige Besuche.
 Für die Landkarte wird eine Internetverbindung benötigt (lädt Kartenkacheln von OpenStreetMap).
+
+WICHTIG: Alle Fänge, Ausflüge und Fotos landen jetzt in einer gemeinsamen Cloud-
+Datenbank (Google Firebase) statt nur im eigenen Browser. Das heißt: Jeder, der
+sich mit dem Zugangscode anmeldet - egal auf welchem Gerät - sieht automatisch
+denselben, aktuellen Stand. Änderungen erscheinen bei allen live, ganz ohne
+Sicherungsdatei hin- und herschicken.
 
 NEUEN FANG EINTRAGEN
 ---------------------
@@ -88,32 +97,32 @@ funktioniert das "Hinzufügen zum Startbildschirm" je nach Handy
 eingeschränkt oder gar nicht - dafür wird eine echte Internetadresse
 gebraucht (siehe "Später online stellen").
 
-DATEN SICHERN (WICHTIG!)
---------------------------
-Alle Daten werden im Browser gespeichert (localStorage). Das heißt:
-- Sie bleiben erhalten, solange derselbe Browser auf demselben Rechner
-  benutzt wird.
-- Sie gehen verloren, wenn der Browser-Verlauf/die Website-Daten gelöscht
-  werden, oder wenn die Seite in einem anderen Browser/Rechner geöffnet wird.
+FOTO-GRÖSSE
+------------
+Da Fotos direkt (komprimiert) in der Datenbank gespeichert werden, gibt es
+pro Fang/Ausflug ein Platz-Limit (ca. 4-8 Fotos je nach Foto-Inhalt). Kommt
+diese Meldung: "Zu viele bzw. zu große Fotos für einen Eintrag" - einfach
+ein vorhandenes Foto entfernen, bevor ein neues hinzugefügt wird, oder auf
+mehrere Einträge aufteilen.
 
-Deshalb im Abschnitt "Daten sichern" regelmäßig auf
-"Sicherung herunterladen" klicken - das lädt eine JSON-Datei mit allen
-Fängen herunter. Diese Datei gut aufbewahren (z.B. in einem Cloud-Ordner).
+DATEN SICHERN
+---------------
+Auch wenn die Daten jetzt zentral in der Cloud liegen, lohnt sich ab und zu
+eine lokale Sicherung als zusätzliches Backup: Im Abschnitt "Daten sichern"
+auf "Sicherung herunterladen" klicken - lädt eine JSON-Datei mit allen
+Fängen und Ausflügen herunter. Diese Datei gut aufbewahren (z.B. in einem
+Cloud-Ordner).
 
-Über "Sicherung wiederherstellen" kann diese Datei später wieder
-eingelesen werden - auch auf einem anderen Rechner/Browser, um dort
-weiterzumachen.
+Über "Sicherung wiederherstellen" kann so eine Datei wieder in die
+gemeinsame Cloud-Datenbank eingespielt werden (z.B. um alte, lokal
+gespeicherte Fänge von früher nachträglich zu übernehmen).
 
-SPÄTER ONLINE STELLEN
-------------------------
-Aktuell läuft die Seite nur lokal im Browser. Wenn sie später für alle im
-Internet erreichbar sein soll (z.B. kostenlos über GitHub Pages), einfach
-Bescheid geben - dafür wird der ganze Ordner hochgeladen (index.html,
-style.css, app.js, manifest.json, sw.js, icons/). Ein wichtiger
-Unterschied: Online gespeicherte Daten sind dann browserabhängig je
-Besucher - für eine "echte" gemeinsame Datenbank (jeder sieht dieselben
-Fänge) bräuchte es zusätzlich ein kleines Backend, das kann bei Bedarf
-ergänzt werden.
+ZUGANG VERWALTEN
+------------------
+Der Zugangscode ist in der Firebase-Konsole hinterlegt (console.firebase.google.com
+→ Projekt "fabians-angel-homepage" → Authentication → Users). Dort lässt
+sich das Passwort des einen gemeinsamen Nutzers jederzeit ändern, falls
+gewünscht (z.B. wenn der Code doch mal an den falschen Leuten landet).
 
 ANPASSEN
 ---------

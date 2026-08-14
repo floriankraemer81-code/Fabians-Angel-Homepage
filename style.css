@@ -23,6 +23,74 @@ body {
   line-height: 1.5;
 }
 
+.login-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, var(--deep-water) 0%, var(--teal-dark) 100%);
+}
+
+.login-box {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+  padding: 2.2rem;
+  max-width: 360px;
+  width: 100%;
+  text-align: center;
+}
+
+.login-box h1 {
+  font-size: 1.4rem;
+  color: var(--deep-water);
+  margin: 0 0 0.6rem;
+}
+
+.login-box p {
+  color: var(--ink-light);
+  font-size: 0.9rem;
+  margin: 0 0 1.2rem;
+}
+
+#login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+#login-form input {
+  text-align: center;
+  font-size: 1.05rem;
+}
+
+#login-form .btn-primary {
+  margin-top: 0;
+  width: 100%;
+}
+
+.login-error {
+  color: var(--danger);
+  font-weight: 600;
+  font-size: 0.85rem;
+  min-height: 1.2em;
+  margin: 0.9rem 0 0;
+}
+
+.logout-link {
+  background: none;
+  border: none;
+  color: var(--ink-light);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 0.85rem;
+  margin-top: 0.4rem;
+  padding: 0;
+}
+
 .site-header {
   background:
     linear-gradient(135deg, rgba(11,61,92,0.88) 0%, rgba(33,128,116,0.82) 100%),
